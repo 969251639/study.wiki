@@ -16,18 +16,18 @@ Serial Old 是 Serial 垃圾收集器年老代版本，它同样是个单线程�
 2. 作为年老代中使用 CMS 收集器的后备垃圾收集方案。
 新生代 Serial 与年老代 Serial Old 搭配垃圾收集过程图：
 
-![](http://note.youdao.com/yws/res/967/A68AC787D02441528899B55673B22E45)
+![](https://note.youdao.com/yws/public/resource/6d7bd43c514ac46035b1bd0721e29aeb/xmlnote/A68AC787D02441528899B55673B22E45/967)
 
 新生代 Parallel Scavenge 收集器与 ParNew 收集器工作原理类似，都是多线程的收集器，都使用的是复制算法，在垃圾收集过程中都需要暂停所有的工作线程。新生代 ParallelScavenge/ParNew 与年老代 Serial Old 搭配垃圾收集过程图：
 
-![](http://note.youdao.com/yws/res/970/ADB76FF68F4949DEA6E919EA87A0213C)
+![](https://note.youdao.com/yws/public/resource/6d7bd43c514ac46035b1bd0721e29aeb/xmlnote/ADB76FF68F4949DEA6E919EA87A0213C/970)
 
 ### 5. Parallel Old  收集器 （多线程标记整理算法）
 Parallel Old收集器是Parallel Scavenge的年老代版本，使用多线程的标记-整理算法，在JDK1.6才开始提供。
 在 JDK1.6 之前，新生代使用 ParallelScavenge 收集器只能搭配年老代的 Serial Old 收集器，只能保证新生代的吞吐量优先，无法保证整体的吞吐量，Parallel Old 正是为了在年老代同样提供吞吐量优先的垃圾收集器，如果系统对吞吐量要求比较高，可以优先考虑新生代 Parallel Scavenge和年老代 Parallel Old 收集器的搭配策略。
 新生代 Parallel Scavenge 和年老代 Parallel Old 收集器搭配运行过程图：
 
-![](http://note.youdao.com/yws/res/973/B5CB22C90FE14A70AA0CCD858A0FF12F)
+![](https://note.youdao.com/yws/public/resource/6d7bd43c514ac46035b1bd0721e29aeb/xmlnote/B5CB22C90FE14A70AA0CCD858A0FF12F/973)
 
 ### 6. CMS  收集器 （多线程标记清除算法）
 Concurrent mark sweep(CMS)收集器是一种年老代垃圾收集器，其最主要目标是获取最短垃圾回收停顿时间，和其他年老代使用标记-整理算法不同，它使用多线程的标记-清除算法。最短的垃圾收集停顿时间可以为交互比较高的程序提高用户体验。CMS 工作机制相比其他的垃圾收集器来说更复杂，整个过程分为以下 4 个阶段：
@@ -50,7 +50,7 @@ Concurrent mark sweep(CMS)收集器是一种年老代垃圾收集器，其最主
 清除 GC Roots 不可达对象，和用户线程一起工作，不需要暂停工作线程。由于耗时最长的并发标记和并发清除过程中，垃圾收集线程可以和用户现在一起并发工作，所以总体上来看CMS 收集器的内存回收和用户线程是一起并发地执行。
 CMS 收集器工作过程：
 
-![](http://note.youdao.com/yws/res/981/9F7E82ECDF09477399597B14F2139C48)
+![](https://note.youdao.com/yws/public/resource/6d7bd43c514ac46035b1bd0721e29aeb/xmlnote/9F7E82ECDF09477399597B14F2139C48/981)
 
 ### 7. G1  收集器
 Garbage first 垃圾收集器是目前垃圾收集器理论发展的最前沿成果，相比与 CMS 收集器，G1 收
