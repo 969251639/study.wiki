@@ -20,7 +20,7 @@ JVM 内存区域主要分为线程私有区域【程序计数器、虚拟机栈�
 
 栈帧（ Frame）是用来存储数据和部分过程结果的数据结构，同时也被用来处理动态链接(Dynamic Linking)、 方法返回值和异常分派（ Dispatch Exception）。栈帧随着方法调用而创建，随着方法结束而销毁——无论方法是正常完成还是异常完成（抛出了在方法内未被捕获的异常）都算作方法结束。
 
-![](https://note.youdao.com/yws/public/resource/47f1c68860622ae2d5c229e5e2b43d2e/xmlnote/896F0AD4601D4A33BB59CD7E5B02EEC9/850)
+![](https://note.youdao.com/yws/public/resource/47f1c68860622ae2d5c229e5e2b43d2e/xmlnote/5296E54A62F34AF69DAABA8D8D9C1834/842)
 
 **3.  本地方法区(线程私有)**
 
