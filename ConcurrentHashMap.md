@@ -7,4 +7,5 @@ ConcurrentHashMap，它内部细分了若干个小的 HashMap，称之为段(Seg
 
 ConcurrentHashMap 是由 Segment 数组结构和 HashEntry 数组结构组成
 Segment 是一种可重入锁 ReentrantLock，在 ConcurrentHashMap 里扮演锁的角色，HashEntry 则用于存储键值对数据。一个 ConcurrentHashMap 里包含一个 Segment 数组，Segment 的结构和 HashMap类似，是一种数组和链表结构， 一个 Segment 里包含一个 HashEntry 数组，每个 HashEntry 是一个链表结构的元素， 每个 Segment 守护一个 HashEntry 数组里的元素,当对 HashEntry 数组的数据进行修改时，必须首先获得它对应的 Segment 锁。
+
 ![](https://note.youdao.com/yws/public/resource/905f877d5c59d72e1032c42f303b1b84/xmlnote/90D29A9DAD18454FAD397BD0729DB684/1281)
