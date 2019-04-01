@@ -1,4 +1,4 @@
-**1、配置Master主服务器  **
+**1、配置Master主服务器**  
 （1）在Master MySQL上创建一个用户‘repl’，并允许其他Slave服务器可以通过远程访问Master，通过该用户读取二进制日志，实现数据同步。
   mysql>create user repl; //创建新用户  
   //repl用户必须具有REPLICATION SLAVE权限，除此之外没有必要添加不必要的权限，密码为mysql。说明一下192.168.0.%，这个配置是指明repl用户所在服务器，这里%是通配符，表示192.168.0.0-192.168.0.255的Server都可以以repl用户登陆主服务器。当然你也可以指定固定Ip。
@@ -18,7 +18,7 @@ mysql> SHOW MASTER STATUS;
 1 row in set (0.00 sec)     
 重启MySQL服务   
 
-**2、配置Slave从服务器（windows）**
+**2、配置Slave从服务器（windows）**  
 （1）找到MySQL安装文件夹修改my.ini文件，在[mysqld]下面增加下面几行代码   
   [mysqld]  
   server-id=2  
@@ -38,7 +38,7 @@ mysql> SHOW MASTER STATUS;
 
 **3、Slave从服务器（Ubuntu）**
 （1）找到MySQL安装文件夹修改my.cnf文件,vim my.cnf
-![](https://note.youdao.com/yws/public/resource/f0547d989f9e524b5daee2bc48372c68/xmlnote/47C741DD456F4FCD91051BB2889B36EE/266)
+![](https://note.youdao.com/yws/public/resource/f0547d989f9e524b5daee2bc48372c68/xmlnote/47C741DD456F4FCD91051BB2889B36EE/266)   
 （2） ./support-files/myql.server restart 重启MySQL服务  ,  ./bin/mysql 进入MySQL命令窗口   
 （3）连接Master    
   change master to master_host='192.168.0.104', //Master 服务器Ip  
