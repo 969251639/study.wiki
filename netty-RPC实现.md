@@ -108,7 +108,6 @@ Naming.bind("rmi://10.108.1.138:1098/GreetService", new GreetServiceImpl());
 ```
 6.客户端调用  
 ```
-GreetService  greetService  =  (GreetService)
-Naming.lookup("rmi://10.108.1.138:1098/GreetService");
+GreetService  greetService  =  (GreetService)Naming.lookup("rmi://10.108.1.138:1098/GreetService");
 System.out.println(greetService.sayHello("Jobs"));
 ```
