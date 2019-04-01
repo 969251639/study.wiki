@@ -9,5 +9,5 @@ Follower （追随者 - 日志 同步 ）
 Candidate （候选者 - 负责 选票 ）    
 负责选举投票，Raft 刚启动时由一个节点从 Follower 转为 Candidate 发起选举，选举出Leader 后从 Candidate 转为 Leader 状态；   
 
-2. Term （ 任期 ）
+**2. Term （ 任期 ）**   
 在 Raft 中使用了一个可以理解为周期（第几届、任期）的概念，用 Term 作为一个周期，每个 Term 都是一个连续递增的编号，每一轮选举都是一个 Term 周期，在一个 Term 中只能产生一个 Leader；当某节点收到的请求中 Term 比当前 Term 小时则拒绝该请求。   
