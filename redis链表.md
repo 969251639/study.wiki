@@ -7,4 +7,6 @@ typedof struct listNode {
 }
 ```
 
-![](https://note.youdao.com/yws/public/resource/cffe37df65d0995c3aec9d012941235c/xmlnote/DAE658EDB7E74EF6886D811041F07174/1902)
+![](https://note.youdao.com/yws/public/resource/cffe37df65d0995c3aec9d012941235c/xmlnote/4277C04222A8471F9A853B5C0C053C63/1904)  
+
+和其他语言的类似
