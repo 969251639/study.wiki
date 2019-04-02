@@ -7,4 +7,4 @@ typedof struct listNode {
 }
 ```
 
-![](https://note.youdao.com/yws/public/resource/cffe37df65d0995c3aec9d012941235c/xmlnote/A2536CB77B5649F9B40100BF204CB564/1900)   
+![](https://note.youdao.com/yws/public/resource/cffe37df65d0995c3aec9d012941235c/xmlnote/DAE658EDB7E74EF6886D811041F07174/1902)
