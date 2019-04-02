@@ -37,6 +37,20 @@ REDIS_ENCODING_SKIPLIST       跳表
 * 如果字符串对象保存的是一个字符串的值，且这个字符串的值的长度小于32字节，那么字符串对象将使用一个embstr编码的方式来保存这个字符串的值，并将编码设置为embstr，embstr编码专门用来保存短字符串一种优化编码  
 
 **4. 列表对象**   
-列表对象的编码可以是ziplist或者linkedlist   
-列表对象保存的所有字符串的长度都小于64字节且列表对象保存的元素数量小于512个时使用ziplist来存储，否则使用linkedlist
+列表对象的编码可以是ziplist或者linkedlist    
+列表对象保存的所有字符串的长度都小于64字节且列表对象保存的元素数量小于512个时使用ziplist来存储，否则使用linkedlist  
 
+**5. 哈希对象**   
+字符串对象的编码可以是ziplist，hashtable   
+哈希对象保存的所有键值对的键和值的字符串长度都小于64字节，且哈希对象保存的键值对数量小于512时使用ziplist来存储，否则使用hashtable  
+
+注：ziplist存储哈希对象时键值对都是挨在一起存储的  
+![](https://note.youdao.com/yws/public/resource/cffe37df65d0995c3aec9d012941235c/xmlnote/WEBRESOURCEc10dc4dba6d02fc4dec5c52b08d77eb3/1913)  
+
+**6. 集合对象**  
+集合对象的编码可以是intset或者hashtable    
+集合对象保存的所有元素都是整数值且元素数量不超过512时使用intset存储，否则使用hashtable
+
+**7. 有序集合对象**  
+集合对象的编码可以是ziplist或者skiplist    
+有序集合保存元素个数小于128且所有元素成员长度都小于64字节时使用ziplist来存储，否则使用skiplist    
