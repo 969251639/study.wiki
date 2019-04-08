@@ -1,5 +1,5 @@
 **1. Tomcat的生命周期类图：**  
-![](https://note.youdao.com/yws/public/resource/a20620577063fbc22762b8af4bb5a158/xmlnote/WEBRESOURCE18ed163d845fa0a5269a4d8fb3097ab5/2011)  
+![](https://note.youdao.com/yws/public/resource/a20620577063fbc22762b8af4bb5a158/xmlnote/WEBRESOURCE4ca2ba733188987b600ed638c9ce4958/2023)   
 
 上面最重要的两个类是LifecycleBase和它的实现类LifecycleMBeanBase，LifecycleBase定义生命周期的基本操作，LifecycleMBeanBase则是操作MBean的类，Lifecycle接口定义了tomcat生命周期的状态和常用的操作方法，LifecycleSupport则提供了操作生命周期的工具类
 
