@@ -113,6 +113,31 @@ public interface Servlet {
 public void service(org.apache.coyote.Request req,
                         org.apache.coyote.Response res)
         throws Exception {
+        Request request = (Request) req.getNote(ADAPTER_NOTES);
+        Response response = (Response) res.getNote(ADAPTER_NOTES);
+        //request和response是Servlet真正需要的HttpServletRequest和HttpServletResponse，需要将
+        //org.apache.coyote.Request和org.apache.coyote.Response转成HttpServletRequest和HttpServletResponse
+        if (request == null) {//创建HttpServletRequest和创建HttpServletResponse
+
+            // Create objects
+            request = connector.createRequest();
+            request.setCoyoteRequest(req);
+            response = connector.createResponse();
+            response.setCoyoteResponse(res);
+
+            // Link objects
+            request.setResponse(response);
+            response.setRequest(request);
+
+            // Set as notes
+            req.setNote(ADAPTER_NOTES, request);
+            res.setNote(ADAPTER_NOTES, response);
+
+            // Set query string encoding
+            req.getParameters().setQueryStringEncoding
+                (connector.getURIEncoding());//处理请求组编码
+
+        }
         ...
             // Parse and set Catalina and configuration specific
             // request parameters
