@@ -10,7 +10,7 @@ Connector 组件是可以被替换，这样可以提供给服务器设计者更�
 ![](https://note.youdao.com/yws/public/resource/410e3c673227a4001e09b59ab9c3e183/xmlnote/WEBRESOURCEad631928da9704c44957d25e008ae9fc/1991)  
 
 **Container结构**  
-![](https://note.youdao.com/yws/public/resource/410e3c673227a4001e09b59ab9c3e183/xmlnote/WEBRESOURCEc4768c32396824a97f3400fe61f1d73e/1994)   
+![](https://note.youdao.com/yws/public/resource/410f0f4286e5dce559ad11760842fb97/xmlnote/WEBRESOURCE1e6e51b06cfd1e825321756cf941006b/2474)   
 
 以上的所有结构都可以反映到Tomcat配置文件的server.xml   
 ![](https://note.youdao.com/yws/public/resource/410e3c673227a4001e09b59ab9c3e183/xmlnote/WEBRESOURCE6f2735ce239b4e6598c983f985f5858e/1997)   
