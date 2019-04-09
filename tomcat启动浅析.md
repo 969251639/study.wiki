@@ -282,7 +282,7 @@ public void load() {
 ```
 而start方法最重要还是调用Server.start方法进行服务器启动工作
 
-
+![](https://note.youdao.com/yws/public/resource/410f0f4286e5dce559ad11760842fb97/xmlnote/5C32359C9BB34496A631905665481E49/2444)
 
 
 
