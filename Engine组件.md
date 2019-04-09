@@ -6,6 +6,7 @@ tomcat的engine主要包括两大块一个时host，一个是context，顾名思
         throws IOException, ServletException {
 
         // Select the Host to be used for this Request
+        //找到对应的虚拟主机
         Host host = request.getHost();
         if (host == null) {
             response.sendError
