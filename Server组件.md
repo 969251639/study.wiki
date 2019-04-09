@@ -27,4 +27,37 @@ public interface Server extends Lifecycle {
 }
 ```
 
-在分析Server之前得先分析Tomcat的启动过程  
+在分析Server之前得先分析Tomcat的启动过程   
+https://github.com/969251639/study/wiki/tomcat%E5%90%AF%E5%8A%A8%E6%B5%85%E6%9E%90   
+
+最后会看见Server的初始化和启动方法都是在Catalina类中执行  
+而初始化方法在生命周期类中会调用，最后会调用子类，也就是StandardServer类的initInternal方法  
+https://github.com/969251639/study/wiki/tomcat%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F  
+
+```
+    protected void initInternal() throws LifecycleException {
+        ...
+        // Initialize our defined Services
+        for (int i = 0; i < services.length; i++) {
+            services[i].init();
+        }
+    }
+```
+而initInternal方法最主要的就是调用它下面的多个service的init方法  
+
+start方法也是类似  
+```
+    @Override
+    protected void startInternal() throws LifecycleException {
+        //触发Server启动事件
+        fireLifecycleEvent(CONFIGURE_START_EVENT, null);
+        setState(LifecycleState.STARTING);
+         
+        // Start our defined Services
+        synchronized (servicesLock) {
+            for (int i = 0; i < services.length; i++) {//逐个启动service的start方法
+                services[i].start();
+            }
+        }
+    }
+```
