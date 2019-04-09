@@ -135,6 +135,8 @@ public void service(org.apache.coyote.Request req,
 
 管道从connector开始流入（connector时连接的起点），最后流入到Wrapper未终点，而Wrapper其实就是我们想要的Servlet   
 这里只需要先知道数据从这里开始流入即可，先跳过管道的调用，再看回Connector的start方法   
+https://github.com/969251639/study/wiki/%E7%AE%A1%E9%81%93%E7%BB%84%E4%BB%B6
+
 ```
     @Override
     protected void startInternal() throws LifecycleException {
