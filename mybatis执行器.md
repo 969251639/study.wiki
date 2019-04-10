@@ -117,43 +117,8 @@ public Executor newExecutor(Transaction transaction, ExecutorType executorType) 
     return executor;
   }
 ```
-另外有一个特殊的执行器是CachingExecutor，它是对三个基础执行器（BATCH，REUSE，SIMPLE）的包装，主要用于缓存处理，最后将其加入到plugin链中，用于mybatis的扩展。   
+另外有一个特殊的执行器是CachingExecutor，也就是mybtais的二级缓存，它是对三个基础执行器（BATCH，REUSE，SIMPLE）的包装，主要用于缓存处理，最后将其加入到plugin链中，用于mybatis的扩展。   
 
-注：这个缓存执行默认是开启的（在Configuration中）
-```
-protected boolean cacheEnabled = true;
-```
-CachingExecutor内部的delegate属性保存了基础执行器的引用    
-```
-private final Executor delegate;
-
-  public CachingExecutor(Executor delegate) {
-    this.delegate = delegate;
-    delegate.setExecutorWrapper(this);
-  }
-```
-在执行查询操作的时候会先去查询缓存，查询不到就调用执行器查询   
-```
-@Override
-  public <E> List<E> query(MappedStatement ms, Object parameterObject, RowBounds rowBounds, ResultHandler resultHandler, CacheKey key, BoundSql boundSql)
-      throws SQLException {
-    Cache cache = ms.getCache();
-    if (cache != null) {
-      flushCacheIfRequired(ms);
-      if (ms.isUseCache() && resultHandler == null) {
-        ensureNoOutParams(ms, boundSql);
-        @SuppressWarnings("unchecked")
-        List<E> list = (List<E>) tcm.getObject(cache, key);
-        if (list == null) {
-          list = delegate.<E> query(ms, parameterObject, rowBounds, resultHandler, key, boundSql);
-          tcm.putObject(cache, key, list); // issue #578 and #116
-        }
-        return list;
-      }
-    }
-    return delegate.<E> query(ms, parameterObject, rowBounds, resultHandler, key, boundSql);
-  }
-```
 SIMPLE就是一个sql查询器，封装了最基础的CRUD    
 BATCH顾名思义，主要用来操作批量操作，内部将sql收集到list中，然后一起发送给数据库处理   
 
