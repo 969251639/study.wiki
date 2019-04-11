@@ -77,7 +77,7 @@ handler：拒绝任务处理器。由于超出线程数量和队列容量而对�
 这三个方法是在ThreadPoolExecutor的父类AbstractExecutorService中实现    
 
 首先都是调用newTaskFor生成Future对象  
-``
+```
     protected <T> RunnableFuture<T> newTaskFor(Callable<T> callable) {
         return new FutureTask<T>(callable);
     }
@@ -464,7 +464,7 @@ final void runWorker(Worker w) {
 9.9 添加一个没有执行任务的worker到worker队列中  
 
 接下来重新回到execute方法，继续往下走  
-``
+```
         if (isRunning(c) && workQueue.offer(command)) {
             int recheck = ctl.get();
             if (! isRunning(recheck) && remove(command))
