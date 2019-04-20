@@ -45,14 +45,14 @@ commit;
 
 lock性能由下面的双buffer解决；   
 
-解决了原子性操作之后如何保证高可用呢？可用mysql的主从和拦截器来保证        
-主从解决了基本的高可用，但如果出现主从同步延迟，且在这个过程中主库挂了，但号段已经申请到了，则有可能从库顶上去的时候发现号段重复，这时候入库的时候肯定会抛异常，捕获到该异常时重新申请号段，重复上面的插入操作，如何优雅的无侵入的捕获呢？只需要通过编写一个mybatis的拦截器即可（项目中用mybatis拦截器做ORM），然后将其id替换掉；另外需要注意的点是，由于该功能不能有延迟性，所以读写都走主库，不能读写分离     
+解决了原子性操作之后如何保证高可用呢？  
+可用mysql的主从；另外，由于该功能不能有延迟性，所以读写都走主库，不能读写分离     
 ![](https://note.youdao.com/yws/public/resource/49a3fec63b7797cbbf04dca955124a3b/xmlnote/33ABBD95DB1643FC9A49157B2D885C53/3594)   
 
 最后，需要解决申请号段的性能问题    
 这里使用双buffer机制，即每个业务都有两个buffer，其中一个用来使用号段的累加，直到这个号段使用完了立马切到下一个buffer，而下一个buffer在第一个buffer使用到一定程度时（可配置）立马去提前申请下一段号段缓存起来，这样就不用等到第一个号段用完的时候再去申请而造成的阻塞   
 
-### 实现   
+### 服务端实现   
 1. 创建表
 ```
 CREATE TABLE seq_gen (
@@ -69,7 +69,7 @@ CREATE TABLE seq_gen (
 );
 ```
 
-1. 创建mybatis的mapper，实现model, dao, service, controller   
+2. 创建mybatis的mapper，实现model, dao, service, controller   
 mapper:   
 ```
 <?xml version="1.0" encoding="UTF-8" ?>
@@ -94,9 +94,9 @@ mapper:
     <trim prefix="VALUES (" suffix=")" suffixOverrides="," >
         #{hostIp,jdbcType=VARCHAR},
         #{service,jdbcType=VARCHAR},
-        #{startSeq,jdbcType=VARCHAR},
-        #{endSeq,jdbcType=VARCHAR},
-        #{step,jdbcType=INTEGER},
+        #{startSeq,jdbcType=BIGINT},
+        #{endSeq,jdbcType=BIGINT},
+        #{step,jdbcType=BIGINT},
         #{description,jdbcType=VARCHAR},
         #{updateTime,jdbcType=TIMESTAMP},
     </trim>
@@ -110,6 +110,9 @@ mapper:
     SELECT start_seq, end_seq, step FROM seq_gen WHERE service=#{service,jdbcType=VARCHAR}
   </select>
 
+  <select id="queryAllService" resultType="String" >
+    SELECT service FROM seq_gen
+  </select>
 </mapper>
 ```
 
@@ -136,6 +139,7 @@ public interface SeqGenDao {
 	public int insert(SeqGen seqGen);
 	public int updateByService(@Param(value = "service")String service);
 	public SeqGen queryByService(@Param(value = "service")String service);
+	public List<String> queryAllService();
 }
 ```
 
@@ -145,6 +149,7 @@ public interface SeqGenService {
 	public int insert(SeqGen seqGen);
 	public int updateByService(String service);
 	public SeqGen queryByService(String service);
+        public List<String> queryAllService();
 	
 	public SeqGen applySeq(SeqGen seqGen);
 }
@@ -172,6 +177,11 @@ public class SeqGenServiceImpl implements SeqGenService {
 	@Override
 	public SeqGen queryByService(String service) {
 		return seqGenDao.queryByService(service);
+	}
+
+        @Override
+	public List<String> queryAllService() {
+		return seqGenDao.queryAllService();
 	}
 
 	@Override
@@ -214,9 +224,210 @@ public class SeqGenController {
     	}
     	return seqGenService.insert(seqGen);
     }
+
+    @RequestMapping(value = "/queryAllService", method = RequestMethod.GET, produces = "application/json;charset=UTF-8")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public List<String> queryAllService() throws Exception {
+    	return seqGenService.queryAllService();
+    }
 }
 ```
 
-2. 实现mybatis的insert拦截器（客户端）   
+### 客户端实现    
+1. 客户端启动自动的先去加载service到缓存中  
+```
+@Configuration
+public class ApplicationStartup implements ApplicationRunner {
 
-3. 实现号段申请（客户端）  
+	@Autowired
+	private SeqGenService seqGenService;
+
+	@Override
+	public void run(ApplicationArguments args) throws Exception {
+		List<String> list = seqGenService.queryAllService();
+		if (!CollectionUtils.isEmpty(list)) {
+			for (String s : list) {//申请service提前加载到内存
+				DoubleIdBuffer db = new DoubleIdBuffer(s);
+				SeqGen seqGen = IdUtils.applySeq(s);
+				db.init(seqGen.getStartSeq(), seqGen.getEndSeq());
+				BufferIdFactory.setDoubleBufferId(s, db);
+			}
+		}
+	}
+}
+```
+
+2. 编写service   
+```
+@FeignClient("seq-gen")
+public interface SeqGenService {
+	@RequestMapping(value = "/seq/gen/applySeq", method = RequestMethod.GET)
+	public SeqGen applySeq(@RequestParam("service")String service);
+	
+	@RequestMapping(value = "/seq/gen/queryAllService", method = RequestMethod.GET)
+	public List<String> queryAllService();
+}
+```  
+
+3. 双buffer实现   
+```
+public class IdBuffer {
+	private AtomicLong a1 = new AtomicLong();
+	private long maxId = 0L;//最大值
+	private float resizeRate = 0.5F;//扩容比例，默认达到50%时自动加载下一段
+	private long threshold = 0L;//阈值
+	
+	public void set(long id) {
+		a1.set(id);
+	}
+	public long get() {
+		long id = a1.getAndIncrement();
+		if(id > this.maxId) {
+			return 0;
+		}
+		return id;
+	}
+	public void setMinId(long id) {
+		a1.set(id);
+	}
+	public void setMaxId(long id) {
+		this.maxId = id;
+		this.threshold = Math.round(maxId * resizeRate);
+	}
+	public long getMaxId() {
+		return this.maxId;
+	}
+	public long getThreshold() {
+		return this.threshold;
+	}
+	public void setResizeRate(float resizeRate) {
+		this.resizeRate = resizeRate;
+	}
+}
+
+public class DoubleIdBuffer {
+	private static final ExecutorService EXECUTORS = Executors.newSingleThreadExecutor();
+	private IdBuffer idBuffer = null;
+	private IdBuffer idBuffer1 = new IdBuffer();
+	private IdBuffer idBuffer2 = new IdBuffer();
+	private String service;
+	
+	public DoubleIdBuffer(String service) {
+		this.idBuffer = idBuffer1;
+		this.service = service;
+	}
+	
+	public DoubleIdBuffer(String service, float resizeRate) {
+		this.idBuffer = idBuffer1;
+		this.service = service;
+		idBuffer1.setResizeRate(resizeRate);
+		idBuffer2.setResizeRate(resizeRate);
+	}
+	
+	public IdBuffer getIdBuffer1() {
+		return idBuffer1;
+	}
+	public void setIdBuffer1(IdBuffer idBuffer1) {
+		this.idBuffer1 = idBuffer1;
+	}
+	public IdBuffer getIdBuffer2() {
+		return idBuffer2;
+	}
+	public void setIdBuffer2(IdBuffer idBuffer2) {
+		this.idBuffer2 = idBuffer2;
+	}
+	
+	public long getId() {
+		long id = idBuffer.get();
+		handler(id);
+		while(id == 0) {
+			id = idBuffer.get();
+		}
+		return id;
+	}
+	
+	private void handler(long id) {
+		if(id > idBuffer.getThreshold()) {//达到阈值则提前去加载数据到另外一个缓存
+			EXECUTORS.execute(() -> {
+				synchronized (EXECUTORS) {
+					SeqGen seqGen = IdUtils.applySeq(service);
+					if(idBuffer == idBuffer1) {
+						idBuffer2.setMinId(seqGen.getStartSeq());
+						idBuffer2.setMaxId(seqGen.getEndSeq());
+					}else if(idBuffer == idBuffer2) {
+						idBuffer1.setMinId(seqGen.getStartSeq());
+						idBuffer1.setMaxId(seqGen.getEndSeq());
+					}
+				}
+			});
+		}
+		if(id >= idBuffer.getMaxId()) {//该缓存用完了
+			//切换到下一个buffer 
+			if(idBuffer == idBuffer1) {
+				idBuffer = idBuffer2;
+			}else if(idBuffer == idBuffer2) {
+				idBuffer = idBuffer1;
+			}
+		}
+	}
+	
+	public void init(long startId, long endId) {
+		idBuffer.set(startId);
+		idBuffer.setMaxId(endId);
+	}
+}
+```
+
+4. 申请id的工厂   
+```
+public class BufferIdFactory {
+	private static final ConcurrentHashMap<String, DoubleIdBuffer> BUFFER_CACHE = new ConcurrentHashMap<>();
+	
+	public static DoubleIdBuffer genDoubleBufferId(String service) {
+		return genDoubleBufferId(service, 0F);
+	}
+	
+	public static DoubleIdBuffer genDoubleBufferId(String service, float rate) {
+		DoubleIdBuffer db = BUFFER_CACHE.get(service);
+		return db;
+	}
+	
+	public static void setDoubleBufferId(String key, DoubleIdBuffer d) {
+		BUFFER_CACHE.put(key, d);
+	}
+}
+
+public class IdUtils {
+	public static SeqGen applySeq(String service) {
+		SeqGenService seqGenService = SpringUtil.getBean(SeqGenService.class);
+		SeqGen seqGen = seqGenService.applySeq(service);
+		return seqGen;
+	}
+}
+```
+
+5. 测试   
+```
+@RunWith(SpringRunner.class)
+@SpringBootTest(classes = App.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+public class Test1 {
+	private final static Set<Long> set = new HashSet<Long>();
+	
+	@Test
+	public void test() {
+		for(int i = 0; i < 1000; i++) {
+			final int ii = i;
+			new Thread(() -> {
+				DoubleIdBuffer d = BufferIdFactory.genDoubleBufferId("test");
+				long id = d.getId();
+				if(set.contains(id)) {
+					System.out.println("error: " + id);	
+					System.exit(0);
+				}
+				set.add(id);
+				System.out.println("Thread" + ii + ": " + id);
+			}).start();
+		}
+	}
+}
+```
