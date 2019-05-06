@@ -17,3 +17,20 @@ public class UVTest {
 	}
 }
 ```
+
+另外stream-lib也实现了HyperLogLog算法，也是可以实现上面的UV统计效果（Redis也有HyperLogLog算法的实现）   
+```
+public class UVTest {
+	public static void main(String[] args) {
+		ICardinality card1 = new HyperLogLog(Integer.MAX_VALUE);
+		for(int i = 0; i < 10; i++) {
+			card1.offer(i);//塞数据
+		}
+		
+		for(int i = 0; i < 10; i++) {
+			card1.offer(i);//塞数据
+		}
+		System.out.println(card1.cardinality()); //输出10
+	}
+}
+```
