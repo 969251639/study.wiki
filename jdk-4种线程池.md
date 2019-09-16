@@ -30,6 +30,7 @@ Executors.newSingleThreadExecutor()返回一个线程池（这个线程池只有
 
 ### 5.  ThreadPoolExecutor
 线程池的实现都是通过ThreadPoolExecutor这个类来实现，具体的参数如下：
+```
 public ThreadPoolExecutor(int corePoolSize,
                               int maximumPoolSize,
                               long keepAliveTime,
@@ -37,6 +38,7 @@ public ThreadPoolExecutor(int corePoolSize,
                               BlockingQueue<Runnable> workQueue,
                               ThreadFactory threadFactory,
                               RejectedExecutionHandler handler)
+```
 
 **corePoolSize**： 线程池启动后，在池中保持的线程的最小数量。需要说明的是线程数量是逐步到达corePoolSize值的。例如corePoolSize被设置为10，而任务数量只有5，则线程池中最多会启动5个线程，而不是一次性地启动10个线程。
 
