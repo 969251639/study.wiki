@@ -88,7 +88,8 @@ public interface GreetService extends java.rmi.Remote {
 ```
 2：实现远程接口，继承 java.rmi.server.UnicastRemoteObject 类   
 ```
-public class GreetServiceImpl extends java.rmi.server.UnicastRemoteObject implements GreetService {
+public class GreetServiceImpl extends java.rmi.server.UnicastRemoteObject 
+    implements GreetService {
     private static final long serialVersionUID = 3434060152387200042L;
     public GreetServiceImpl() throws RemoteException {
         super();
